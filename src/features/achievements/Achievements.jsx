@@ -1,0 +1,112 @@
+import { useState, useEffect } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { motion } from "motion/react";
+import { getAchievements } from "../../services/api/achievements.api";
+import { staggerContainer, fadeIn } from "../../lib/motion";
+import { formatDateRange } from "../../utils/date";
+import Section from "../../components/ui/Section";
+
+export default function Achievements() {
+  const [achievements, setAchievements] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getAchievements({ signal: controller.signal })
+      .then((data) => {
+        setAchievements(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  if (loading) return <AchievementsSkeleton />;
+
+  if (!achievements || achievements.length === 0) return null;
+
+  return (
+    <Section id="achievements" padding="compact">
+      <h2 className="text-xs text-muted mb-6">Achievements</h2>
+      <motion.ul
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-80px" }}
+      >
+        {achievements.map((ach) => (
+          <motion.li
+            key={ach.title}
+            className="border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0"
+            variants={fadeIn}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <h3 className="text-sm font-medium text-foreground">
+                  {ach.title}
+                </h3>
+                <p className="mt-0.5 text-xs text-muted">
+                  {ach.organization}
+                  {ach.organization && ach.date && (
+                    <span className="text-muted/40"> · </span>
+                  )}
+                  {ach.date && (
+                    <time>{formatDateRange(null, ach.date)}</time>
+                  )}
+                </p>
+                {ach.description && (
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/70">
+                    {ach.description}
+                  </p>
+                )}
+              </div>
+              {ach.url && (
+                <a
+                  href={ach.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-0.5 shrink-0 text-muted transition-colors hover:text-primary"
+                  aria-label={`View ${ach.title}`}
+                >
+                  <ArrowUpRight
+                    size={14}
+                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
+              )}
+            </div>
+          </motion.li>
+        ))}
+      </motion.ul>
+    </Section>
+  );
+}
+
+function AchievementsSkeleton() {
+  return (
+    <section
+      className="border-t border-border px-6 py-12 lg:px-10 lg:py-16"
+      aria-busy="true"
+      aria-label="Loading achievements"
+    >
+      <div className="mb-6 h-3 w-22 rounded-sm bg-border animate-pulse" />
+      <div className="space-y-6">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div
+            key={i}
+            className={i > 0 ? "border-t border-border pt-4" : ""}
+          >
+            <div className="h-4 w-48 rounded-sm bg-border animate-pulse" />
+            <div className="mt-2 h-3 w-40 rounded-sm bg-border animate-pulse" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

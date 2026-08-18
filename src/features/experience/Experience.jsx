@@ -1,0 +1,100 @@
+import { useState, useEffect } from "react";
+import { motion } from "motion/react";
+import { getExperiences } from "../../services/api/experience.api";
+import { staggerContainer, fadeIn } from "../../lib/motion";
+import { formatDateRange } from "../../utils/date";
+import Section from "../../components/ui/Section";
+
+export default function Experience() {
+  const [experiences, setExperiences] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getExperiences({ signal: controller.signal })
+      .then((data) => {
+        setExperiences(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  if (loading) return <ExperienceSkeleton />;
+
+  if (!experiences || experiences.length === 0) return null;
+
+  return (
+    <Section id="experience" padding="default">
+      <h2 className="text-xs text-muted mb-8">Experience</h2>
+      <motion.ul
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-80px" }}
+      >
+        {experiences.map((exp) => (
+          <motion.li
+            key={`${exp.organization}-${exp.startDate}`}
+            className="border-t border-border py-7 first:border-t-0 first:pt-0 last:pb-0"
+            variants={fadeIn}
+          >
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <h3 className="text-base font-medium text-foreground">
+                {exp.role}
+              </h3>
+              <time className="text-xs text-muted">
+                {formatDateRange(exp.startDate, exp.endDate)}
+              </time>
+            </div>
+            <p className="mt-1 text-sm text-muted">
+              {exp.organization}
+              {exp.location && <span> · {exp.location}</span>}
+            </p>
+            {exp.description && (
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-foreground/70">
+                {exp.description}
+              </p>
+            )}
+          </motion.li>
+        ))}
+      </motion.ul>
+    </Section>
+  );
+}
+
+function ExperienceSkeleton() {
+  return (
+    <section
+      className="border-t border-border px-6 py-16 lg:px-10 lg:py-24"
+      aria-busy="true"
+      aria-label="Loading experience"
+    >
+      <div className="mb-8 h-3 w-24 rounded-sm bg-border animate-pulse" />
+      <div className="space-y-10">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div
+            key={i}
+            className={i > 0 ? "border-t border-border pt-8" : ""}
+          >
+            <div className="flex justify-between">
+              <div className="h-4 w-48 rounded-sm bg-border animate-pulse" />
+              <div className="h-3 w-28 rounded-sm bg-border animate-pulse" />
+            </div>
+            <div className="mt-2 h-3 w-36 rounded-sm bg-border animate-pulse" />
+            <div className="mt-4 space-y-2">
+              <div className="h-3 w-full max-w-xl rounded-sm bg-border animate-pulse" />
+              <div className="h-3 w-3/4 max-w-md rounded-sm bg-border animate-pulse" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
