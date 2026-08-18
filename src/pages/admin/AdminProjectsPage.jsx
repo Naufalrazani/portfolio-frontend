@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "../../features/admin/auth/useAuth";
 import { handleAuthError } from "../../features/admin/auth/auth.utils";
 import {
@@ -10,9 +10,9 @@ import {
   unpublishProject,
 } from "../../services/api/projects.api";
 import {
-  createProjectImage,
   updateProjectImage,
   deleteProjectImage,
+  uploadProjectImage,
 } from "../../services/api/project-images.api";
 
 const STATUSES = [
@@ -914,9 +914,12 @@ function ProjectImageManager({
 }) {
   const images = useMemo(() => project.images || [], [project.images]);
   const [isAdding, setIsAdding] = useState(false);
-  const [addForm, setAddForm] = useState(EMPTY_IMAGE_FORM);
+  const [addForm, setAddForm] = useState({ altText: "", sortOrder: "" });
   const [addErrors, setAddErrors] = useState({});
   const [isAddSaving, setIsAddSaving] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const fileInputRef = useRef(null);
 
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState(EMPTY_IMAGE_FORM);
@@ -925,6 +928,55 @@ function ProjectImageManager({
 
   const [deletingId, setDeletingId] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const cleanupPreview = useCallback(() => {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+    }
+  }, [previewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const ALLOWED_TYPES = useMemo(
+    () => ["image/jpeg", "image/png", "image/webp"],
+    [],
+  );
+  const MAX_SIZE = 5 * 1024 * 1024;
+
+  const handleFileSelect = useCallback(
+    (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        setAddErrors({ file: "File must be JPEG, PNG, or WebP." });
+        setSelectedFile(null);
+        cleanupPreview();
+        return;
+      }
+      if (file.size > MAX_SIZE) {
+        setAddErrors({ file: "File must be 5MB or smaller." });
+        setSelectedFile(null);
+        cleanupPreview();
+        return;
+      }
+
+      setAddErrors((prev) => {
+        const next = { ...prev };
+        delete next.file;
+        return next;
+      });
+      setSelectedFile(file);
+      cleanupPreview();
+      setPreviewUrl(URL.createObjectURL(file));
+    },
+    [cleanupPreview, ALLOWED_TYPES, MAX_SIZE],
+  );
 
   const handleAddChange = useCallback((e) => {
     const { name, value } = e.target;
@@ -944,26 +996,30 @@ function ProjectImageManager({
       onError(null);
       onSuccess(null);
 
-      const payload = {
-        projectId: project.id,
-        url: addForm.url.trim(),
-        altText: addForm.altText.trim() || null,
-        sortOrder: Number.isInteger(Number(addForm.sortOrder))
-          ? Number(addForm.sortOrder)
-          : 0,
-      };
-      if (!payload.url) {
-        setAddErrors({ url: "URL is required." });
+      if (!selectedFile) {
+        setAddErrors({ file: "Please select a file." });
         return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("projectId", project.id);
+      if (addForm.altText.trim()) {
+        formData.append("altText", addForm.altText.trim());
+      }
+      if (addForm.sortOrder !== "") {
+        formData.append("sortOrder", addForm.sortOrder);
       }
 
       setIsAddSaving(true);
       try {
-        const created = await createProjectImage(payload, { token });
+        const created = await uploadProjectImage(formData, { token });
         onImagesUpdated(project.id, [...images, created]);
-        setAddForm(EMPTY_IMAGE_FORM);
+        setAddForm({ altText: "", sortOrder: "" });
+        setSelectedFile(null);
+        cleanupPreview();
         setIsAdding(false);
-        onSuccess("Image added successfully.");
+        onSuccess("Image uploaded successfully.");
       } catch (err) {
         const handled = await handleAuthError(err, logout);
         if (handled) return;
@@ -971,13 +1027,13 @@ function ProjectImageManager({
         if (Object.keys(errors).length > 0) {
           setAddErrors(errors);
         } else {
-          onError("Unable to add image. Please try again.");
+          onError("Unable to upload image. Please try again.");
         }
       } finally {
         setIsAddSaving(false);
       }
     },
-    [addForm, project.id, token, logout, images, onImagesUpdated, onError, onSuccess],
+    [addForm, selectedFile, project.id, token, logout, images, onImagesUpdated, onError, onSuccess, cleanupPreview],
   );
 
   const handleEditStart = useCallback((img) => {
@@ -1089,11 +1145,13 @@ function ProjectImageManager({
             type="button"
             onClick={() => {
               setIsAdding(true);
-              setAddForm(EMPTY_IMAGE_FORM);
+              setAddForm({ altText: "", sortOrder: "" });
+              setSelectedFile(null);
+              cleanupPreview();
             }}
             className="text-xs text-muted transition-colors hover:text-foreground"
           >
-            + Add Image
+            + Upload Image
           </button>
         )}
       </div>
@@ -1101,30 +1159,104 @@ function ProjectImageManager({
       {isAdding && (
         <div className="mb-4 border border-border bg-surface p-4">
           <h4 className="mb-3 text-[10px] font-semibold tracking-widest uppercase text-muted">
-            New Image
+            Upload Image
           </h4>
           <form onSubmit={handleAddSubmit} noValidate>
             <div className="max-w-lg">
-              <ImageFormFields
-                form={addForm}
-                onChange={handleAddChange}
-                errors={addErrors}
-                disabled={isAddSaving}
-              />
+              <div className="mb-3">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                  disabled={isAddSaving}
+                />
+                {selectedFile && previewUrl ? (
+                  <div className="mb-2">
+                    <div className="mb-2 h-32 w-48 overflow-hidden bg-border/40">
+                      <img
+                        src={previewUrl}
+                        alt="Preview"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="text-xs text-foreground">
+                      {selectedFile.name}{" "}
+                      <span className="text-muted">
+                        ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isAddSaving}
+                    className="mb-2 w-full border border-dashed border-border bg-surface p-6 text-xs text-muted transition-colors hover:border-muted hover:text-foreground disabled:opacity-50"
+                  >
+                    Click to select image (JPG, PNG, WebP - max 5 MB)
+                  </button>
+                )}
+                {addErrors.file && (
+                  <p className="mt-1 text-xs text-error">{addErrors.file}</p>
+                )}
+              </div>
+              {selectedFile && (
+                <div className="mb-3 grid grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="add-alt"
+                      className="mb-1 block text-xs font-semibold tracking-wide text-foreground"
+                    >
+                      Alt Text
+                    </label>
+                    <input
+                      id="add-alt"
+                      name="altText"
+                      type="text"
+                      value={addForm.altText}
+                      onChange={handleAddChange}
+                      disabled={isAddSaving}
+                      placeholder="Describe the image"
+                      className="w-full border-b border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted/40 focus:outline-none disabled:opacity-50"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="add-sort"
+                      className="mb-1 block text-xs font-semibold tracking-wide text-foreground"
+                    >
+                      Sort Order
+                    </label>
+                    <input
+                      id="add-sort"
+                      name="sortOrder"
+                      type="number"
+                      value={addForm.sortOrder}
+                      onChange={handleAddChange}
+                      disabled={isAddSaving}
+                      className="w-full border-b border-border bg-transparent px-0 py-2 text-sm text-foreground placeholder:text-muted/40 focus:outline-none disabled:opacity-50"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
             <div className="mt-3 flex gap-3">
               <button
                 type="submit"
-                disabled={isAddSaving}
+                disabled={isAddSaving || !selectedFile}
                 className="border border-foreground bg-foreground px-3 py-1.5 text-xs font-semibold tracking-widest uppercase text-background transition-colors hover:bg-primary disabled:opacity-50"
               >
-                {isAddSaving ? "Saving..." : "Add Image"}
+                {isAddSaving ? "Uploading..." : "Upload"}
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setIsAdding(false);
                   setAddErrors({});
+                  setSelectedFile(null);
+                  cleanupPreview();
                 }}
                 className="px-3 py-1.5 text-xs text-muted transition-colors hover:text-foreground"
               >
