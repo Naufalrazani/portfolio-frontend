@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../features/admin/auth/useAuth";
 import { handleAuthError } from "../../features/admin/auth/auth.utils";
+import { formatDateRange } from "../../utils/date";
 import {
   getCertificates,
   createCertificate,
@@ -54,14 +55,6 @@ function fieldErrors(error) {
   else if (msg.includes("Description")) map.description = msg;
   else if (msg.includes("Sort order")) map.sortOrder = msg;
   return map;
-}
-
-function formatCertDate(dateStr) {
-  if (!dateStr) return "";
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-  });
 }
 
 export default function AdminCertificatesPage() {
@@ -406,7 +399,7 @@ export default function AdminCertificatesPage() {
                       {cert.issuer}
                     </div>
                     <div className="text-xs text-muted">
-                      {formatCertDate(cert.issueDate)}
+                      {formatDateRange(null, cert.issueDate)}
                       {cert.credentialUrl && (
                         <>
                           <span className="mx-1" aria-hidden="true">·</span>

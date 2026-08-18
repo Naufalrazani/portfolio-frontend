@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../features/admin/auth/useAuth";
 import { handleAuthError } from "../../features/admin/auth/auth.utils";
+import { formatDateRange } from "../../utils/date";
 import {
   getExperiences,
   createExperience,
@@ -416,7 +417,7 @@ export default function AdminExperiencePage() {
                       {exp.organization}
                     </div>
                     <div className="text-xs text-muted">
-                      {formatExpDate(exp.startDate, exp.endDate)}
+                      {formatDateRange(exp.startDate, exp.endDate)}
                       {exp.location ? ` · ${exp.location}` : ""}
                     </div>
                   </div>
@@ -450,15 +451,6 @@ export default function AdminExperiencePage() {
       )}
     </div>
   );
-}
-
-function formatExpDate(startDate, endDate) {
-  const start = startDate ? new Date(startDate + "T00:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
-  if (endDate) {
-    const end = new Date(endDate + "T00:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" });
-    return `${start} – ${end}`;
-  }
-  return `${start} – Present`;
 }
 
 function ExperienceFormFields({ form, onChange, errors, disabled }) {

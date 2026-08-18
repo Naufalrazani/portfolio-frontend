@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../features/admin/auth/useAuth";
 import { handleAuthError } from "../../features/admin/auth/auth.utils";
+import { formatDateRange } from "../../utils/date";
 import {
   getAchievements,
   createAchievement,
@@ -50,14 +51,6 @@ function fieldErrors(error) {
   else if (msg.includes("URL")) map.url = msg;
   else if (msg.includes("Sort order")) map.sortOrder = msg;
   return map;
-}
-
-function formatDate(dateStr) {
-  if (!dateStr) return "";
-  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
-    month: "short",
-    year: "numeric",
-  });
 }
 
 export default function AdminAchievementsPage() {
@@ -398,7 +391,7 @@ export default function AdminAchievementsPage() {
                       </div>
                     )}
                     <div className="text-xs text-muted">
-                      {formatDate(ach.date)}
+                      {formatDateRange(null, ach.date)}
                       {ach.url && (
                         <>
                           <span className="mx-1" aria-hidden="true">·</span>

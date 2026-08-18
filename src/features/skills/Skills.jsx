@@ -50,7 +50,7 @@ export default function Skills() {
         >
           {Object.entries(grouped).map(([category, items]) => (
             <div key={category}>
-              <h3 className="mb-1.5 text-xs text-muted">{category}</h3>
+              <h2 className="mb-1.5 text-xs text-muted">{category}</h2>
               <p className="text-sm text-foreground leading-relaxed">
                 {items.map((skill, i) => (
                   <span key={skill.name}>

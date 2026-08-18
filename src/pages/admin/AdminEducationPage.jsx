@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../features/admin/auth/useAuth";
 import { handleAuthError } from "../../features/admin/auth/auth.utils";
+import { formatDateRange } from "../../utils/date";
 import {
   getEducation,
   createEducation,
@@ -402,7 +403,7 @@ export default function AdminEducationPage() {
                       </div>
                     )}
                     <div className="text-xs text-muted">
-                      {formatEduDate(edu.startDate, edu.endDate)}
+                      {formatDateRange(edu.startDate, edu.endDate)}
                     </div>
                   </div>
                   <div className="ml-4 flex shrink-0 gap-3">
@@ -435,15 +436,6 @@ export default function AdminEducationPage() {
       )}
     </div>
   );
-}
-
-function formatEduDate(startDate, endDate) {
-  if (!startDate && !endDate) return "";
-  const fmt = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" });
-  const start = startDate ? fmt(startDate) : "";
-  const end = endDate ? fmt(endDate) : "Present";
-  if (!start) return end;
-  return `${start} – ${end}`;
 }
 
 function EducationFormFields({ form, onChange, errors, disabled }) {

@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useNavigate } from "react-router";
+import { Outlet, useNavigate } from "react-router";
 import { login as loginApi } from "../../../services/api/auth.api";
 import AuthContext from "./AuthContext";
 
@@ -17,7 +17,7 @@ function removeToken() {
   sessionStorage.removeItem(TOKEN_KEY);
 }
 
-export default function AuthProvider({ children }) {
+export default function AuthProvider() {
   const [token, setToken] = useState(getToken);
   const navigate = useNavigate();
 
@@ -46,5 +46,5 @@ export default function AuthProvider({ children }) {
     logout,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}><Outlet /></AuthContext.Provider>;
 }
