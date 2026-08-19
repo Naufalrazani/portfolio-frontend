@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react";
+import { motion } from "motion/react";
+import { Folder } from "lucide-react";
 import { getProjects } from "../../services/api/projects.api";
+import { fadeIn } from "../../lib/motion";
 import Section from "../../components/ui/Section";
 import ProjectItem from "./ProjectItem";
 
@@ -32,10 +35,19 @@ export default function Projects() {
   const supporting = projects.filter((p) => !p.featured);
 
   return (
-    <Section id="work" label="Work" padding="default">
-      <h2 className="text-xs text-muted mb-8">Work</h2>
+    <Section id="work" padding="default">
+      <h2 className="mb-8 flex items-center gap-2 text-xs text-muted">
+        <Folder size={14} className="shrink-0 text-muted/50" aria-hidden="true" />
+        Projects
+      </h2>
 
-      <div className="space-y-16">
+      <motion.div
+        className="space-y-16"
+        variants={fadeIn}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-80px" }}
+      >
         {featured.map((project) => (
           <ProjectItem key={project.slug} project={project} variant="featured" />
         ))}
@@ -52,7 +64,7 @@ export default function Projects() {
             ))}
           </div>
         )}
-      </div>
+      </motion.div>
     </Section>
   );
 }

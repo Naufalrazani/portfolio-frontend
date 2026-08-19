@@ -7,7 +7,10 @@ import {
   createExperience,
   updateExperience,
   deleteExperience,
+  uploadExperienceImage,
+  deleteExperienceImage,
 } from "../../services/api/experience.api";
+import ImageUploadField from "../../components/admin/ImageUploadField";
 
 const EMPTY_FORM = {
   role: "",
@@ -255,6 +258,22 @@ export default function AdminExperiencePage() {
     setDeletingId(null);
   }, []);
 
+  const handleImageUpload = useCallback(
+    async (id, formData) => {
+      const updated = await uploadExperienceImage(id, formData, { token });
+      setExperiences((prev) => prev.map((e) => (e.id === id ? updated : e)));
+    },
+    [token],
+  );
+
+  const handleImageRemove = useCallback(
+    async (id) => {
+      const updated = await deleteExperienceImage(id, { token });
+      setExperiences((prev) => prev.map((e) => (e.id === id ? updated : e)));
+    },
+    [token],
+  );
+
   if (isLoading) {
     return (
       <div>
@@ -362,6 +381,12 @@ export default function AdminExperiencePage() {
                         errors={editErrors}
                         disabled={isEditSaving}
                       />
+                      <ImageUploadField
+                        label="Image"
+                        currentImageUrl={exp.imageUrl}
+                        onUpload={(formData) => handleImageUpload(exp.id, formData)}
+                        onRemove={() => handleImageRemove(exp.id)}
+                      />
                     </div>
                     <div className="mt-4 flex gap-3">
                       <button
@@ -409,16 +434,25 @@ export default function AdminExperiencePage() {
                 </div>
               ) : (
                 <div className="flex items-start justify-between py-5">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-0.5 text-sm font-medium text-foreground">
-                      {exp.role}
-                    </div>
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    {exp.imageUrl && (
+                      <img
+                        src={exp.imageUrl}
+                        alt=""
+                        className="h-10 w-10 shrink-0 object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-0.5 text-sm font-medium text-foreground">
+                        {exp.role}
+                      </div>
                     <div className="mb-0.5 text-xs text-muted/70">
                       {exp.organization}
                     </div>
                     <div className="text-xs text-muted">
                       {formatDateRange(exp.startDate, exp.endDate)}
                       {exp.location ? ` · ${exp.location}` : ""}
+                    </div>
                     </div>
                   </div>
                   <div className="ml-4 flex shrink-0 gap-3">

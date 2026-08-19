@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
+import { Briefcase } from "lucide-react";
 import { getExperiences } from "../../services/api/experience.api";
-import { staggerContainer, fadeIn } from "../../lib/motion";
+import { staggerContainer, fadeInUp } from "../../lib/motion";
 import { formatDateRange } from "../../utils/date";
 import Section from "../../components/ui/Section";
 
@@ -32,7 +33,10 @@ export default function Experience() {
 
   return (
     <Section id="experience" padding="default">
-      <h2 className="text-xs text-muted mb-8">Experience</h2>
+      <h2 className="mb-8 flex items-center gap-2 text-xs text-muted">
+        <Briefcase size={14} className="shrink-0 text-muted/50" aria-hidden="true" />
+        Experience
+      </h2>
       <motion.ul
         variants={staggerContainer}
         initial="hidden"
@@ -43,7 +47,7 @@ export default function Experience() {
           <motion.li
             key={`${exp.organization}-${exp.startDate}`}
             className="border-t border-border py-7 first:border-t-0 first:pt-0 last:pb-0"
-            variants={fadeIn}
+            variants={fadeInUp}
           >
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
               <h3 className="text-base font-medium text-foreground">
@@ -61,6 +65,15 @@ export default function Experience() {
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-foreground/70">
                 {exp.description}
               </p>
+            )}
+            {exp.imageUrl && (
+              <img
+                src={exp.imageUrl}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="mt-3 h-10 w-10 object-cover sm:h-12 sm:w-12"
+              />
             )}
           </motion.li>
         ))}

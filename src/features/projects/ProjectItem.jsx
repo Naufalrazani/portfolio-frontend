@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import { formatDateRange } from "../../utils/date";
+import TechMarks from "../../components/ui/TechMarks";
 
 export default function ProjectItem({ project, variant = "compact", index = 0 }) {
   const {
@@ -25,17 +26,17 @@ export default function ProjectItem({ project, variant = "compact", index = 0 })
         className="group block focus-visible:outline-none"
       >
         {image ? (
-          <div className="overflow-hidden">
+          <div className="max-w-3xl overflow-hidden">
             <img
               src={image.url}
               alt={image.altText || title}
               loading="lazy"
               decoding="async"
-              className="aspect-[16/9] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             />
           </div>
         ) : (
-          <div className="aspect-[16/9] w-full bg-border/30" aria-hidden="true" />
+          <div className="max-w-3xl aspect-[16/10] w-full bg-border/30" aria-hidden="true" />
         )}
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
@@ -63,7 +64,7 @@ export default function ProjectItem({ project, variant = "compact", index = 0 })
             {technologies?.length > 0 && (
               <>
                 {category && <span aria-hidden="true" className="text-border">·</span>}
-                <span>{technologies.slice(0, 4).join(" / ")}{technologies.length > 4 ? " +" : ""}</span>
+                <TechMarks items={technologies} max={4} className="" />
               </>
             )}
             {status && status !== "COMPLETED" && (
@@ -122,7 +123,7 @@ export default function ProjectItem({ project, variant = "compact", index = 0 })
 
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             {technologies?.length > 0 && (
-              <span>{technologies.slice(0, 3).join(" / ")}{technologies.length > 3 ? " +" : ""}</span>
+              <TechMarks items={technologies} max={3} />
             )}
             {startDate && (
               <>

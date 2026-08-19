@@ -1,8 +1,19 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { getSkills } from "../../services/api/skills.api";
-import { fadeIn } from "../../lib/motion";
+import { fadeInLeft } from "../../lib/motion";
+import { getTechIcon } from "../../lib/icons";
 import Section from "../../components/ui/Section";
+
+function SkillItem({ name }) {
+  const icon = getTechIcon(name);
+  return (
+    <span className="inline-flex items-center gap-1.5 text-sm text-foreground/80">
+      {icon && <span className="shrink-0 text-muted/60">{icon}</span>}
+      <span>{name}</span>
+    </span>
+  );
+}
 
 export default function Skills() {
   const [skills, setSkills] = useState(null);
@@ -42,25 +53,20 @@ export default function Skills() {
     return (
       <Section id="skills" padding="compact">
         <motion.div
-          className="space-y-6"
-          variants={fadeIn}
+          className="space-y-5"
+          variants={fadeInLeft}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
         >
           {Object.entries(grouped).map(([category, items]) => (
             <div key={category}>
-              <h2 className="mb-1.5 text-xs text-muted">{category}</h2>
-              <p className="text-sm text-foreground leading-relaxed">
+              <h2 className="mb-2 text-xs text-muted">{category}</h2>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 {items.map((skill, i) => (
-                  <span key={skill.name}>
-                    {skill.name}
-                    {i < items.length - 1 && (
-                      <span className="text-muted/40" aria-hidden="true"> / </span>
-                    )}
-                  </span>
+                  <SkillItem key={skill.name || i} name={skill.name} />
                 ))}
-              </p>
+              </div>
             </div>
           ))}
         </motion.div>
@@ -70,22 +76,17 @@ export default function Skills() {
 
   return (
     <Section id="skills" padding="compact">
-      <motion.p
-        className="text-sm text-foreground leading-relaxed"
-        variants={fadeIn}
+      <motion.div
+        className="flex flex-wrap items-center gap-x-3 gap-y-1.5"
+        variants={fadeInLeft}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
         {skills.map((skill, i) => (
-          <span key={skill.name}>
-            {skill.name}
-            {i < skills.length - 1 && (
-              <span className="text-muted/40" aria-hidden="true"> / </span>
-            )}
-          </span>
+          <SkillItem key={skill.name || i} name={skill.name} />
         ))}
-      </motion.p>
+      </motion.div>
     </Section>
   );
 }

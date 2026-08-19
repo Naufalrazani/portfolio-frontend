@@ -7,7 +7,10 @@ import {
   createCertificate,
   updateCertificate,
   deleteCertificate,
+  uploadCertificateImage,
+  deleteCertificateImage,
 } from "../../services/api/certificates.api";
+import ImageUploadField from "../../components/admin/ImageUploadField";
 
 const EMPTY_FORM = {
   name: "",
@@ -237,6 +240,22 @@ export default function AdminCertificatesPage() {
     setDeletingId(null);
   }, []);
 
+  const handleImageUpload = useCallback(
+    async (id, formData) => {
+      const updated = await uploadCertificateImage(id, formData, { token });
+      setCerts((prev) => prev.map((c) => (c.id === id ? updated : c)));
+    },
+    [token],
+  );
+
+  const handleImageRemove = useCallback(
+    async (id) => {
+      const updated = await deleteCertificateImage(id, { token });
+      setCerts((prev) => prev.map((c) => (c.id === id ? updated : c)));
+    },
+    [token],
+  );
+
   if (isLoading) {
     return (
       <div>
@@ -344,6 +363,12 @@ export default function AdminCertificatesPage() {
                         errors={editErrors}
                         disabled={isEditSaving}
                       />
+                      <ImageUploadField
+                        label="Image"
+                        currentImageUrl={cert.imageUrl}
+                        onUpload={(formData) => handleImageUpload(cert.id, formData)}
+                        onRemove={() => handleImageRemove(cert.id)}
+                      />
                     </div>
                     <div className="mt-4 flex gap-3">
                       <button
@@ -391,10 +416,18 @@ export default function AdminCertificatesPage() {
                 </div>
               ) : (
                 <div className="flex items-start justify-between py-5">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-0.5 text-sm font-medium text-foreground">
-                      {cert.name}
-                    </div>
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    {cert.imageUrl && (
+                      <img
+                        src={cert.imageUrl}
+                        alt=""
+                        className="h-10 w-10 shrink-0 object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-0.5 text-sm font-medium text-foreground">
+                        {cert.name}
+                      </div>
                     <div className="mb-0.5 text-xs text-muted/70">
                       {cert.issuer}
                     </div>
@@ -413,6 +446,7 @@ export default function AdminCertificatesPage() {
                           </a>
                         </>
                       )}
+                    </div>
                     </div>
                   </div>
                   <div className="ml-4 flex shrink-0 gap-3">
@@ -531,27 +565,6 @@ function CertificateFormFields({ form, onChange, errors, disabled }) {
         />
         {errors.credentialUrl && (
           <p className="mt-1 text-xs text-error">{errors.credentialUrl}</p>
-        )}
-      </div>
-      <div className="mb-4">
-        <label
-          htmlFor="cert-image-url"
-          className="mb-1.5 block text-xs font-semibold tracking-wide text-foreground"
-        >
-          Image URL
-        </label>
-        <input
-          id="cert-image-url"
-          name="imageUrl"
-          type="url"
-          value={form.imageUrl}
-          onChange={onChange}
-          disabled={disabled}
-          placeholder="https://..."
-          className="w-full border-b border-border bg-transparent px-0 py-2.5 text-sm text-foreground placeholder:text-muted/40 focus:outline-none disabled:opacity-50"
-        />
-        {errors.imageUrl && (
-          <p className="mt-1 text-xs text-error">{errors.imageUrl}</p>
         )}
       </div>
       <div className="mb-4">

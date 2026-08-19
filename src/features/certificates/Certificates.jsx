@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Award } from "lucide-react";
 import { motion } from "motion/react";
 import { getCertificates } from "../../services/api/certificates.api";
-import { staggerContainer, fadeIn } from "../../lib/motion";
+import { staggerContainer, fadeInUp } from "../../lib/motion";
 import { formatDateRange } from "../../utils/date";
 import Section from "../../components/ui/Section";
 
@@ -33,7 +33,10 @@ export default function Certificates() {
 
   return (
     <Section id="certificates" padding="compact">
-      <h2 className="text-xs text-muted mb-6">Certificates</h2>
+      <h2 className="mb-6 flex items-center gap-2 text-xs text-muted">
+        <Award size={14} className="shrink-0 text-muted/50" aria-hidden="true" />
+        Certificates
+      </h2>
       <motion.ul
         variants={staggerContainer}
         initial="hidden"
@@ -44,7 +47,7 @@ export default function Certificates() {
           <motion.li
             key={cert.name}
             className="border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0"
-            variants={fadeIn}
+            variants={fadeInUp}
           >
             <div className="flex items-start gap-4">
               <div className="flex-1 min-w-0">

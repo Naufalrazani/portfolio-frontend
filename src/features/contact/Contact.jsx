@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { motion } from "motion/react";
+import { Send } from "lucide-react";
 import { staggerContainer, fadeIn } from "../../lib/motion";
 import { submitContactMessage } from "../../services/api/contact-messages.api";
 import Section from "../../components/ui/Section";
@@ -99,7 +100,7 @@ export default function Contact() {
 
   if (submitted) {
     return (
-      <Section id="contact" label="Contact" padding="default">
+      <Section id="contact" padding="default">
         <SocialLinks />
         <motion.div
           className="mt-12"
@@ -117,7 +118,7 @@ export default function Contact() {
   }
 
   return (
-    <Section id="contact" label="Contact" padding="default">
+    <Section id="contact" padding="default">
       <SocialLinks />
 
       <motion.form
@@ -133,7 +134,7 @@ export default function Contact() {
           <motion.p
             variants={fadeIn}
             role="alert"
-            className="mb-6 text-sm text-red-500/80"
+            className="mb-6 text-sm text-error"
           >
             {formError}
           </motion.p>
@@ -157,11 +158,11 @@ export default function Contact() {
               aria-invalid={!!fieldErrors.name}
               aria-describedby={fieldErrors.name ? "name-error" : undefined}
               className={`w-full border-b bg-transparent py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/50 focus:border-b-primary ${
-                fieldErrors.name ? "border-b-red-500/60" : "border-b-border"
+                fieldErrors.name ? "border-b-error" : "border-b-border"
               }`}
             />
             {fieldErrors.name && (
-              <p id="name-error" className="mt-1 text-xs text-red-500/80" role="alert">
+              <p id="name-error" className="mt-1 text-xs text-error" role="alert">
                 {fieldErrors.name}
               </p>
             )}
@@ -184,11 +185,11 @@ export default function Contact() {
               aria-invalid={!!fieldErrors.email}
               aria-describedby={fieldErrors.email ? "email-error" : undefined}
               className={`w-full border-b bg-transparent py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/50 focus:border-b-primary ${
-                fieldErrors.email ? "border-b-red-500/60" : "border-b-border"
+                fieldErrors.email ? "border-b-error" : "border-b-border"
               }`}
             />
             {fieldErrors.email && (
-              <p id="email-error" className="mt-1 text-xs text-red-500/80" role="alert">
+              <p id="email-error" className="mt-1 text-xs text-error" role="alert">
                 {fieldErrors.email}
               </p>
             )}
@@ -210,11 +211,11 @@ export default function Contact() {
               aria-invalid={!!fieldErrors.subject}
               aria-describedby={fieldErrors.subject ? "subject-error" : undefined}
               className={`w-full border-b bg-transparent py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/50 focus:border-b-primary ${
-                fieldErrors.subject ? "border-b-red-500/60" : "border-b-border"
+                fieldErrors.subject ? "border-b-error" : "border-b-border"
               }`}
             />
             {fieldErrors.subject && (
-              <p id="subject-error" className="mt-1 text-xs text-red-500/80" role="alert">
+              <p id="subject-error" className="mt-1 text-xs text-error" role="alert">
                 {fieldErrors.subject}
               </p>
             )}
@@ -237,11 +238,11 @@ export default function Contact() {
               aria-invalid={!!fieldErrors.message}
               aria-describedby={fieldErrors.message ? "message-error" : undefined}
               className={`w-full resize-y border-b bg-transparent py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/50 focus:border-b-primary ${
-                fieldErrors.message ? "border-b-red-500/60" : "border-b-border"
+                fieldErrors.message ? "border-b-error" : "border-b-border"
               }`}
             />
             {fieldErrors.message && (
-              <p id="message-error" className="mt-1 text-xs text-red-500/80" role="alert">
+              <p id="message-error" className="mt-1 text-xs text-error" role="alert">
                 {fieldErrors.message}
               </p>
             )}
@@ -251,9 +252,14 @@ export default function Contact() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 bg-primary px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+              className="group mt-2 inline-flex items-center gap-2 bg-primary px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Sending..." : "Send"}
+              <Send
+                size={14}
+                className="transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </button>
           </motion.div>
         </div>

@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import { getAchievements } from "../../services/api/achievements.api";
-import { staggerContainer, fadeIn } from "../../lib/motion";
+import { staggerContainer, fadeInUp } from "../../lib/motion";
 import { formatDateRange } from "../../utils/date";
 import Section from "../../components/ui/Section";
 
@@ -33,7 +33,10 @@ export default function Achievements() {
 
   return (
     <Section id="achievements" padding="compact">
-      <h2 className="text-xs text-muted mb-6">Achievements</h2>
+      <h2 className="mb-6 flex items-center gap-2 text-xs text-muted">
+        <Trophy size={14} className="shrink-0 text-muted/50" aria-hidden="true" />
+        Achievements
+      </h2>
       <motion.ul
         variants={staggerContainer}
         initial="hidden"
@@ -44,7 +47,7 @@ export default function Achievements() {
           <motion.li
             key={ach.title}
             className="border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0"
-            variants={fadeIn}
+            variants={fadeInUp}
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
@@ -66,20 +69,31 @@ export default function Achievements() {
                   </p>
                 )}
               </div>
-              {ach.url && (
-                <a
-                  href={ach.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group mt-0.5 shrink-0 text-muted transition-colors hover:text-primary"
-                  aria-label={`View ${ach.title}`}
-                >
-                  <ArrowUpRight
-                    size={14}
-                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              <div className="flex shrink-0 items-center gap-2">
+                {ach.imageUrl && (
+                  <img
+                    src={ach.imageUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-10 w-10 object-cover sm:h-12 sm:w-12"
                   />
-                </a>
-              )}
+                )}
+                {ach.url && (
+                  <a
+                    href={ach.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group mt-0.5 shrink-0 text-muted transition-colors hover:text-primary"
+                    aria-label={`View ${ach.title}`}
+                  >
+                    <ArrowUpRight
+                      size={14}
+                      className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </a>
+                )}
+                </div>
             </div>
           </motion.li>
         ))}

@@ -4,8 +4,11 @@ import ProfileProvider from "../../features/profile/ProfileProvider";
 import SidebarNavigation from "./SidebarNavigation";
 import Header from "./Header";
 import Footer from "./Footer";
+import useScrollToHash from "../../hooks/useScrollToHash";
 
 export default function Layout() {
+  useScrollToHash();
+
   return (
     <MotionConfig reducedMotion="user">
       <ProfileProvider>

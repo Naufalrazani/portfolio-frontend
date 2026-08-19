@@ -1,21 +1,45 @@
-import { NavLink } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { useProfile } from "../../features/profile/useProfile";
 import SidebarSocialLinks from "./SidebarSocialLinks";
+import useActiveSection from "../../hooks/useActiveSection";
 
 const navItems = [
-  { to: "/", label: "Home" },
-  { to: "/#work", label: "Work" },
-  { to: "/#about", label: "About" },
-  { to: "/#experience", label: "Experience" },
-  { to: "/#education", label: "Education" },
-  { to: "/#contact", label: "Contact" },
+  { id: null, label: "Home" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "experience", label: "Experience" },
+  { id: "education", label: "Education" },
+  { id: "work", label: "Projects" },
+  { id: "certificates", label: "Certificates" },
+  { id: "achievements", label: "Achievements" },
+  { id: "contact", label: "Contact" },
 ];
 
 export default function SidebarNavigation() {
   const { profile } = useProfile();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const activeId = useActiveSection();
   const name = profile?.name;
   const headline = profile?.headline;
-  const location = profile?.location;
+
+  const isHome = location.pathname === "/";
+
+  function handleClick(e, id) {
+    e.preventDefault();
+    if (!id) {
+      navigate("/");
+      return;
+    }
+    if (isHome) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+    navigate(`/#${id}`);
+  }
 
   return (
     <aside
@@ -38,32 +62,38 @@ export default function SidebarNavigation() {
               {headline}
             </span>
           )}
-          {location && (
-            <span className="mt-1 block text-xs text-muted/60">
-              {location}
-            </span>
-          )}
         </div>
 
         <nav className="flex-1" aria-label="Main navigation">
           <ul className="flex flex-col">
-            {navItems.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.to === "/"}
-                  className={({ isActive: active }) =>
-                    `block py-1.5 text-sm transition-colors ${
-                      active
-                        ? "text-primary font-medium"
+            {navItems.map((item) => {
+              const isActive = item.id
+                ? isHome && activeId === item.id
+                : isHome && !activeId;
+
+              return (
+                <li key={item.id ?? "home"}>
+                  <a
+                    href={item.id ? `/#${item.id}` : "/"}
+                    onClick={(e) => handleClick(e, item.id)}
+                    className={`group relative block py-1.5 pl-3 text-sm transition-colors ${
+                      isActive
+                        ? "text-foreground font-medium"
                         : "text-muted hover:text-foreground"
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
+                    }`}
+                    aria-current={isActive ? "true" : undefined}
+                  >
+                    {isActive && (
+                      <span
+                        className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-0.5 rounded-full bg-primary"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 

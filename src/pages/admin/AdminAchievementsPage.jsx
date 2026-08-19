@@ -7,7 +7,10 @@ import {
   createAchievement,
   updateAchievement,
   deleteAchievement,
+  uploadAchievementImage,
+  deleteAchievementImage,
 } from "../../services/api/achievements.api";
+import ImageUploadField from "../../components/admin/ImageUploadField";
 
 const EMPTY_FORM = {
   title: "",
@@ -227,6 +230,22 @@ export default function AdminAchievementsPage() {
     setDeletingId(null);
   }, []);
 
+  const handleImageUpload = useCallback(
+    async (id, formData) => {
+      const updated = await uploadAchievementImage(id, formData, { token });
+      setAchievements((prev) => prev.map((a) => (a.id === id ? updated : a)));
+    },
+    [token],
+  );
+
+  const handleImageRemove = useCallback(
+    async (id) => {
+      const updated = await deleteAchievementImage(id, { token });
+      setAchievements((prev) => prev.map((a) => (a.id === id ? updated : a)));
+    },
+    [token],
+  );
+
   if (isLoading) {
     return (
       <div>
@@ -334,6 +353,12 @@ export default function AdminAchievementsPage() {
                         errors={editErrors}
                         disabled={isEditSaving}
                       />
+                      <ImageUploadField
+                        label="Image"
+                        currentImageUrl={ach.imageUrl}
+                        onUpload={(formData) => handleImageUpload(ach.id, formData)}
+                        onRemove={() => handleImageRemove(ach.id)}
+                      />
                     </div>
                     <div className="mt-4 flex gap-3">
                       <button
@@ -381,10 +406,18 @@ export default function AdminAchievementsPage() {
                 </div>
               ) : (
                 <div className="flex items-start justify-between py-5">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-0.5 text-sm font-medium text-foreground">
-                      {ach.title}
-                    </div>
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    {ach.imageUrl && (
+                      <img
+                        src={ach.imageUrl}
+                        alt=""
+                        className="h-10 w-10 shrink-0 object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-0.5 text-sm font-medium text-foreground">
+                        {ach.title}
+                      </div>
                     {ach.organization && (
                       <div className="mb-0.5 text-xs text-muted/70">
                         {ach.organization}
@@ -406,7 +439,8 @@ export default function AdminAchievementsPage() {
                         </>
                       )}
                     </div>
-                  </div>
+                    </div>
+                    </div>
                   <div className="ml-4 flex shrink-0 gap-3">
                     <button
                       type="button"

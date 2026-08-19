@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
+import { GraduationCap } from "lucide-react";
 import { getEducation } from "../../services/api/education.api";
-import { staggerContainer, fadeIn } from "../../lib/motion";
+import { staggerContainer, fadeInUp } from "../../lib/motion";
 import { formatDateRange } from "../../utils/date";
 import Section from "../../components/ui/Section";
 
@@ -32,7 +33,10 @@ export default function Education() {
 
   return (
     <Section id="education" padding="compact">
-      <h2 className="text-xs text-muted mb-8">Education</h2>
+      <h2 className="mb-8 flex items-center gap-2 text-xs text-muted">
+        <GraduationCap size={14} className="shrink-0 text-muted/50" aria-hidden="true" />
+        Education
+      </h2>
       <motion.div
         className="grid gap-6 sm:grid-cols-2"
         variants={staggerContainer}
@@ -44,7 +48,7 @@ export default function Education() {
           <motion.div
             key={`${edu.institution}-${edu.startDate ?? "entry"}`}
             className="border-t border-border pt-5"
-            variants={fadeIn}
+            variants={fadeInUp}
           >
             <h3 className="text-base font-medium text-foreground">
               {edu.institution}

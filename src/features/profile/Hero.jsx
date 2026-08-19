@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import { motion } from "motion/react";
+import { ArrowRight } from "lucide-react";
 import { useProfile } from "./useProfile";
-import { staggerContainer, fadeIn } from "../../lib/motion";
+import { fadeIn, fadeInUp, staggerContainer } from "../../lib/motion";
 import ProfilePortrait from "./ProfilePortrait";
 
 const FALLBACK_PROFILE = {
@@ -33,8 +34,8 @@ export default function Hero() {
               animate="visible"
             >
               <motion.h1
-                variants={fadeIn}
-                className="break-words text-5xl font-bold leading-[0.9] tracking-tight text-foreground sm:text-6xl md:text-7xl lg:text-8xl xl:text-[6.5rem]"
+                variants={fadeInUp}
+                className="break-words text-5xl font-bold leading-[0.9] tracking-tight text-foreground sm:text-6xl md:text-7xl lg:text-7xl xl:text-8xl 2xl:text-[6.5rem]"
               >
                 {name}
               </motion.h1>
@@ -67,17 +68,27 @@ export default function Hero() {
               <motion.div variants={fadeIn}>
                 <Link
                   to="/#work"
-                  className="text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+                  className="group inline-flex items-center gap-2 text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
                 >
-                  View work
+                  View projects
+                  <ArrowRight
+                    size={14}
+                    className="transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
               </motion.div>
               <motion.div variants={fadeIn}>
                 <Link
                   to="/#contact"
-                  className="text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+                  className="group inline-flex items-center gap-2 text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
                 >
                   Get in touch
+                  <ArrowRight
+                    size={14}
+                    className="transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
               </motion.div>
             </motion.div>
@@ -85,9 +96,9 @@ export default function Hero() {
 
           <motion.div
             className="w-full shrink-0 self-end lg:w-64 xl:w-72"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
           >
             <ProfilePortrait src={profileImageUrl} alt={portraitAlt} />
           </motion.div>
