@@ -1,7 +1,7 @@
 import { request } from "./client";
 
-export function getSocialLinks({ signal } = {}) {
-  return request("/social-links", { signal });
+export function getSocialLinks({ token, signal } = {}) {
+  return request("/social-links", { signal, token });
 }
 
 export function createSocialLink(data, { token, signal } = {}) {

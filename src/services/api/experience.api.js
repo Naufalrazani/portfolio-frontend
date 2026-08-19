@@ -1,7 +1,7 @@
 import { request } from "./client";
 
-export function getExperiences({ signal } = {}) {
-  return request("/experiences", { signal });
+export function getExperiences({ token, signal } = {}) {
+  return request("/experiences", { signal, token });
 }
 
 export function createExperience(data, { token, signal } = {}) {

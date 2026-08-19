@@ -1,7 +1,7 @@
 import { request } from "./client";
 
-export function getSkills({ signal } = {}) {
-  return request("/skills", { signal });
+export function getSkills({ token, signal } = {}) {
+  return request("/skills", { signal, token });
 }
 
 export function createSkill(data, { token, signal } = {}) {

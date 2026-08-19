@@ -1,7 +1,7 @@
 import { request } from "./client";
 
-export function getAchievements({ signal } = {}) {
-  return request("/achievements", { signal });
+export function getAchievements({ token, signal } = {}) {
+  return request("/achievements", { signal, token });
 }
 
 export function createAchievement(data, { token, signal } = {}) {

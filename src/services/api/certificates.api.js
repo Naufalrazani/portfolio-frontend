@@ -1,7 +1,7 @@
 import { request } from "./client";
 
-export function getCertificates({ signal } = {}) {
-  return request("/certificates", { signal });
+export function getCertificates({ token, signal } = {}) {
+  return request("/certificates", { signal, token });
 }
 
 export function createCertificate(data, { token, signal } = {}) {
