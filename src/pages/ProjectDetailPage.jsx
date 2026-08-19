@@ -5,6 +5,7 @@ import { ArrowUpRight, ArrowLeft } from "lucide-react";
 import { getProjectBySlug } from "../services/api/projects.api";
 import { formatDateRange } from "../utils/date";
 import { staggerContainer, fadeIn } from "../lib/motion";
+import TechMarks from "../components/ui/TechMarks";
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
@@ -120,13 +121,13 @@ export default function ProjectDetailPage() {
         </motion.div>
 
         {heroImage && (
-          <motion.div variants={fadeIn} className="mb-10 overflow-hidden">
+          <motion.div variants={fadeIn} className="mb-10 max-w-3xl overflow-hidden">
             <img
               src={heroImage.url}
               alt={heroImage.altText || title}
               loading="eager"
               decoding="async"
-              className="aspect-[16/9] w-full object-cover"
+              className="aspect-[16/10] w-full object-cover"
             />
           </motion.div>
         )}
@@ -147,7 +148,7 @@ export default function ProjectDetailPage() {
             {technologies?.length > 0 && (
               <>
                 {category && <span aria-hidden="true" className="text-border">·</span>}
-                <span>{technologies.join(" / ")}</span>
+                <TechMarks items={technologies} max={6} />
               </>
             )}
             {status && status !== "COMPLETED" && (
@@ -186,7 +187,7 @@ export default function ProjectDetailPage() {
                 alt={image.altText || `${title} screenshot ${i + 2}`}
                 loading="lazy"
                 decoding="async"
-                className="w-full object-cover"
+                className="aspect-[16/10] w-full object-cover"
               />
             ))}
           </motion.div>

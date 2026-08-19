@@ -1,28 +1,43 @@
-import { Link, NavLink } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import { Menu, X } from "lucide-react";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useProfile } from "../../features/profile/useProfile";
 
 const navItems = [
-  { to: "/", label: "Home" },
-  { to: "/#work", label: "Work" },
-  { to: "/#about", label: "About" },
-  { to: "/#experience", label: "Experience" },
-  { to: "/#education", label: "Education" },
-  { to: "/#contact", label: "Contact" },
+  { id: null, label: "Home" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "experience", label: "Experience" },
+  { id: "education", label: "Education" },
+  { id: "work", label: "Projects" },
+  { id: "certificates", label: "Certificates" },
+  { id: "achievements", label: "Achievements" },
+  { id: "contact", label: "Contact" },
 ];
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const buttonRef = useRef(null);
+  const panelRef = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
   const { profile } = useProfile();
   const name = profile?.name;
+  const isHome = location.pathname === "/";
 
   const closeMenu = useCallback(() => {
     setMobileOpen(false);
     buttonRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -34,6 +49,34 @@ export default function Header() {
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [mobileOpen, closeMenu]);
+
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1024px)");
+    function onChange(e) {
+      if (e.matches) setMobileOpen(false);
+    }
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  function handleNavClick(e, id) {
+    e.preventDefault();
+    closeMenu();
+    if (!id) {
+      navigate("/");
+      return;
+    }
+    if (isHome) {
+      const el = document.getElementById(id);
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+        return;
+      }
+    }
+    navigate(`/#${id}`);
+  }
 
   return (
     <header
@@ -64,35 +107,40 @@ export default function Header() {
 
       <AnimatePresence initial={false}>
         {mobileOpen && (
-          <motion.nav
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="border-t border-border bg-background"
-            aria-label="Mobile navigation"
-          >
-            <ul className="px-6 pb-6 pt-4">
-              {navItems.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.to === "/"}
-                    onClick={closeMenu}
-                    className={({ isActive: active }) =>
-                      `block py-3 text-sm transition-colors ${
-                        active
-                          ? "text-primary font-medium"
-                          : "text-muted hover:text-foreground"
-                      }`
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </motion.nav>
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="fixed inset-0 top-14 z-40 bg-foreground/20 lg:hidden"
+              onClick={closeMenu}
+              aria-hidden="true"
+            />
+            <motion.nav
+              ref={panelRef}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="relative z-50 border-t border-border bg-background"
+              aria-label="Mobile navigation"
+            >
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-1 px-6 pb-6 pt-4 sm:grid-cols-2">
+                {navItems.map((item) => (
+                  <li key={item.id ?? "home"}>
+                    <a
+                      href={item.id ? `/#${item.id}` : "/"}
+                      onClick={(e) => handleNavClick(e, item.id)}
+                      className="block py-2.5 text-sm text-muted transition-colors hover:text-foreground"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </motion.nav>
+          </>
         )}
       </AnimatePresence>
     </header>
