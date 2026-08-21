@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../../features/admin/auth/useAuth";
 import { handleAuthError } from "../../features/admin/auth/auth.utils";
-import { formatDateRange } from "../../utils/date";
+import { formatDateRange, normalizeDate } from "../../utils/date";
 import {
   getCertificates,
   createCertificate,
@@ -26,7 +26,7 @@ function toFormValue(cert) {
   return {
     name: cert.name ?? "",
     issuer: cert.issuer ?? "",
-    issueDate: cert.issueDate ?? "",
+    issueDate: normalizeDate(cert.issueDate),
     credentialUrl: cert.credentialUrl ?? "",
     imageUrl: cert.imageUrl ?? "",
     description: cert.description ?? "",
@@ -79,6 +79,8 @@ export default function AdminCertificatesPage() {
 
   const [deletingId, setDeletingId] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const imageRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -193,6 +195,11 @@ export default function AdminCertificatesPage() {
       try {
         const updated = await updateCertificate(editingId, payload, { token });
         setCerts((prev) => prev.map((c) => (c.id === editingId ? updated : c)));
+
+        if (imageRef.current?.hasPending()) {
+          await imageRef.current.commit();
+        }
+
         setEditingId(null);
         setSuccess("Certificate updated successfully.");
       } catch (err) {
@@ -269,7 +276,7 @@ export default function AdminCertificatesPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="mb-2 text-xs font-semibold tracking-widest uppercase text-muted">
             Certificates
@@ -364,6 +371,7 @@ export default function AdminCertificatesPage() {
                         disabled={isEditSaving}
                       />
                       <ImageUploadField
+                        ref={imageRef}
                         label="Image"
                         currentImageUrl={cert.imageUrl}
                         onUpload={(formData) => handleImageUpload(cert.id, formData)}

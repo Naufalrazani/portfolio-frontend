@@ -1,14 +1,28 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { ArrowUpRight, Award } from "lucide-react";
 import { motion } from "motion/react";
 import { getCertificates } from "../../services/api/certificates.api";
 import { staggerContainer, fadeInUp } from "../../lib/motion";
 import { formatDateRange } from "../../utils/date";
 import Section from "../../components/ui/Section";
+import ImageLightbox from "../../components/ui/ImageLightbox";
+import ShowMore from "../../components/ui/ShowMore";
 
 export default function Certificates() {
   const [certificates, setCertificates] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [lightbox, setLightbox] = useState(null);
+
+  const openLightbox = useCallback((cert) => {
+    setLightbox({
+      imageUrl: cert.imageUrl,
+      title: cert.name,
+      subtitle: cert.issuer,
+      date: cert.issueDate ? formatDateRange(null, cert.issueDate) : null,
+      linkUrl: cert.credentialUrl,
+      linkLabel: "Verify credential",
+    });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,10 +57,17 @@ export default function Certificates() {
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
-        {certificates.map((cert) => (
+        <ShowMore limit={4} label="certificates">
+          {certificates.map((cert) => (
           <motion.li
             key={cert.name}
-            className="border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0"
+            onClick={cert.imageUrl ? () => openLightbox(cert) : undefined}
+            onKeyDown={cert.imageUrl ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(cert); } } : undefined}
+            tabIndex={cert.imageUrl ? 0 : undefined}
+            role={cert.imageUrl ? "button" : undefined}
+            className={`border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0 ${
+              cert.imageUrl ? "cursor-pointer transition-colors hover:bg-foreground/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm" : ""
+            }`}
             variants={fadeInUp}
           >
             <div className="flex items-start gap-4">
@@ -68,6 +89,7 @@ export default function Certificates() {
                     href={cert.credentialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
                     className="group mt-1 inline-flex items-center gap-1 text-xs text-primary transition-colors hover:text-primary-dark"
                   >
                     Verify
@@ -84,13 +106,19 @@ export default function Certificates() {
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="h-10 w-10 shrink-0 object-cover sm:h-12 sm:w-12"
+                  className="h-14 w-14 shrink-0 object-cover rounded-sm sm:h-16 sm:w-16"
                 />
               )}
             </div>
           </motion.li>
-        ))}
+          ))}
+        </ShowMore>
       </motion.ul>
+      <ImageLightbox
+        open={!!lightbox}
+        onClose={() => setLightbox(null)}
+        {...lightbox}
+      />
     </Section>
   );
 }

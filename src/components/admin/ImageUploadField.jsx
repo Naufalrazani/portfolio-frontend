@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, forwardRef, useImperativeHandle } from "react";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -12,18 +12,63 @@ function friendlyError(err) {
   return err?.message || "Upload failed.";
 }
 
-export default function ImageUploadField({
-  label,
-  currentImageUrl,
-  onUpload,
-  onRemove,
-}) {
+const ImageUploadField = forwardRef(function ImageUploadField(
+  { label, currentImageUrl, onUpload, onRemove },
+  ref,
+) {
   const [preview, setPreview] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
-  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
+  const [pendingRemoval, setPendingRemoval] = useState(false);
   const inputRef = useRef(null);
+  const pendingRef = useRef({ file: null, removal: false });
+
+  useImperativeHandle(ref, () => ({
+    hasPending() {
+      return !!pendingRef.current.file || pendingRef.current.removal;
+    },
+    async commit() {
+      const { file, removal } = pendingRef.current;
+      if (!file && !removal) return;
+
+      if (file) {
+        setUploading(true);
+        setError("");
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          await onUpload(formData);
+          pendingRef.current = { file: null, removal: false };
+          setPendingRemoval(false);
+          setSelectedFile(null);
+          setPreview(null);
+          if (inputRef.current) inputRef.current.value = "";
+        } catch (err) {
+          setError(friendlyError(err));
+          throw err;
+        } finally {
+          setUploading(false);
+        }
+      } else if (removal) {
+        setUploading(true);
+        setError("");
+        try {
+          await onRemove();
+          pendingRef.current = { file: null, removal: false };
+          setPendingRemoval(false);
+          setSelectedFile(null);
+          setPreview(null);
+          if (inputRef.current) inputRef.current.value = "";
+        } catch (err) {
+          setError(friendlyError(err));
+          throw err;
+        } finally {
+          setUploading(false);
+        }
+      }
+    },
+  }));
 
   function handleFileChange(e) {
     const file = e.target.files?.[0];
@@ -46,51 +91,29 @@ export default function ImageUploadField({
     const reader = new FileReader();
     reader.onload = () => setPreview(reader.result);
     reader.readAsDataURL(file);
+
+    pendingRef.current = { file, removal: false };
+    setPendingRemoval(false);
   }
 
-  async function handleUpload() {
-    if (!selectedFile) return;
-
-    setUploading(true);
-    setError("");
-
-    try {
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      await onUpload(formData);
-      setSelectedFile(null);
-      setPreview(null);
-      if (inputRef.current) inputRef.current.value = "";
-    } catch (err) {
-      setError(friendlyError(err));
-    } finally {
-      setUploading(false);
-    }
-  }
-
-  async function handleRemove() {
-    setRemoving(true);
-    setError("");
-    try {
-      await onRemove();
-      setSelectedFile(null);
-      setPreview(null);
-      if (inputRef.current) inputRef.current.value = "";
-    } catch (err) {
-      setError(friendlyError(err));
-    } finally {
-      setRemoving(false);
-    }
+  function handleRemove() {
+    pendingRef.current = { file: null, removal: true };
+    setPendingRemoval(true);
+    setSelectedFile(null);
+    setPreview(null);
+    if (inputRef.current) inputRef.current.value = "";
   }
 
   function handleCancel() {
     setSelectedFile(null);
     setPreview(null);
     setError("");
+    setPendingRemoval(false);
+    pendingRef.current = { file: null, removal: false };
     if (inputRef.current) inputRef.current.value = "";
   }
 
-  const displayUrl = preview || currentImageUrl;
+  const displayUrl = preview || (!pendingRemoval ? currentImageUrl : null);
 
   return (
     <div className="mb-4">
@@ -108,26 +131,15 @@ export default function ImageUploadField({
         )}
 
         <div className="min-w-0 flex-1">
-          {displayUrl && !selectedFile ? (
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => inputRef.current?.click()}
-                disabled={uploading || removing}
-                className="text-xs text-muted transition-colors hover:text-foreground"
-              >
-                Replace
-              </button>
-              <button
-                type="button"
-                onClick={handleRemove}
-                disabled={uploading || removing}
-                className="text-xs text-muted transition-colors hover:text-error"
-              >
-                {removing ? "Removing..." : "Remove"}
-              </button>
-            </div>
-          ) : selectedFile ? (
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleFileChange}
+            className="hidden"
+            aria-label={`Upload ${label}`}
+          />
+          {selectedFile ? (
             <>
               <p className="truncate text-xs text-muted">
                 {selectedFile.name}
@@ -135,19 +147,43 @@ export default function ImageUploadField({
                   ({(selectedFile.size / 1024).toFixed(0)} KB)
                 </span>
               </p>
+              <p className="mt-0.5 text-[11px] text-primary">Pending changes</p>
               <div className="mt-2 flex gap-3">
                 <button
                   type="button"
-                  onClick={handleUpload}
-                  disabled={uploading}
-                  className="border border-foreground bg-foreground px-3 py-1 text-xs font-semibold tracking-widest uppercase text-background transition-colors hover:bg-primary disabled:opacity-50"
+                  onClick={handleCancel}
+                  className="px-3 py-1 text-xs text-muted transition-colors hover:text-foreground"
                 >
-                  {uploading ? "Uploading..." : "Upload"}
+                  Cancel
                 </button>
+              </div>
+            </>
+          ) : displayUrl && !pendingRemoval ? (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={uploading}
+                className="text-xs text-muted transition-colors hover:text-foreground"
+              >
+                Replace
+              </button>
+              <button
+                type="button"
+                onClick={handleRemove}
+                disabled={uploading}
+                className="text-xs text-muted transition-colors hover:text-error"
+              >
+                Remove
+              </button>
+            </div>
+          ) : pendingRemoval ? (
+            <>
+              <p className="text-xs text-muted/60">Image will be removed when saved.</p>
+              <div className="mt-2 flex gap-3">
                 <button
                   type="button"
                   onClick={handleCancel}
-                  disabled={uploading}
                   className="px-3 py-1 text-xs text-muted transition-colors hover:text-foreground"
                 >
                   Cancel
@@ -156,18 +192,9 @@ export default function ImageUploadField({
             </>
           ) : (
             <>
-              <input
-                ref={inputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleFileChange}
-                className="hidden"
-                aria-label={`Upload ${label}`}
-              />
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                disabled={uploading}
                 className="text-xs text-muted transition-colors hover:text-foreground"
               >
                 Choose image
@@ -185,4 +212,6 @@ export default function ImageUploadField({
       )}
     </div>
   );
-}
+});
+
+export default ImageUploadField;

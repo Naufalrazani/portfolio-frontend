@@ -14,6 +14,7 @@ import {
   deleteProjectImage,
   uploadProjectImage,
 } from "../../services/api/project-images.api";
+import { normalizeDate, validateDateRange } from "../../utils/date";
 
 const STATUSES = [
   { value: "IN_PROGRESS", label: "In Progress" },
@@ -55,8 +56,8 @@ function toFormValue(project) {
     status: project.status ?? "IN_PROGRESS",
     published: project.published ?? false,
     featured: project.featured ?? false,
-    startDate: project.startDate ?? "",
-    endDate: project.endDate ?? "",
+    startDate: normalizeDate(project.startDate),
+    endDate: normalizeDate(project.endDate),
     sortOrder: project.sortOrder ?? 0,
   };
 }
@@ -198,6 +199,12 @@ export default function AdminProjectsPage() {
         return;
       }
 
+      const dateError = validateDateRange(payload.startDate, payload.endDate);
+      if (dateError) {
+        setAddErrors({ endDate: dateError });
+        return;
+      }
+
       setIsAddSaving(true);
       try {
         const created = await createProject(payload, { token });
@@ -269,6 +276,12 @@ export default function AdminProjectsPage() {
       }
       if (payload.technologies.length === 0) {
         setEditErrors({ technologies: "At least one technology is required." });
+        return;
+      }
+
+      const dateError = validateDateRange(payload.startDate, payload.endDate);
+      if (dateError) {
+        setEditErrors({ endDate: dateError });
         return;
       }
 
@@ -370,7 +383,7 @@ export default function AdminProjectsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="mb-2 text-xs font-semibold tracking-widest uppercase text-muted">
             Projects
@@ -770,7 +783,7 @@ function ProjectFormFields({ form, onChange, errors, disabled }) {
           <p className="mt-1 text-xs text-error">{errors.status}</p>
         )}
       </div>
-      <div className="mb-4 grid grid-cols-2 gap-4">
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label
             htmlFor="proj-repo"
@@ -814,7 +827,7 @@ function ProjectFormFields({ form, onChange, errors, disabled }) {
           )}
         </div>
       </div>
-      <div className="mb-4 grid grid-cols-2 gap-4">
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label
             htmlFor="proj-start"
@@ -1203,7 +1216,7 @@ function ProjectImageManager({
                 )}
               </div>
               {selectedFile && (
-                <div className="mb-3 grid grid-cols-2 gap-4">
+                <div className="mb-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
                       htmlFor="add-alt"
@@ -1416,7 +1429,7 @@ function ImageFormFields({ form, onChange, errors, disabled }) {
           <p className="mt-1 text-xs text-error">{errors.url}</p>
         )}
       </div>
-      <div className="mb-3 grid grid-cols-2 gap-4">
+      <div className="mb-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label
             htmlFor="img-alt"

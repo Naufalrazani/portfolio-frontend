@@ -1,14 +1,26 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "motion/react";
 import { GraduationCap } from "lucide-react";
 import { getEducation } from "../../services/api/education.api";
 import { staggerContainer, fadeInUp } from "../../lib/motion";
 import { formatDateRange } from "../../utils/date";
 import Section from "../../components/ui/Section";
+import ImageLightbox from "../../components/ui/ImageLightbox";
 
 export default function Education() {
   const [records, setRecords] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [lightbox, setLightbox] = useState(null);
+
+  const openLightbox = useCallback((edu) => {
+    setLightbox({
+      imageUrl: edu.imageUrl,
+      title: edu.institution,
+      subtitle: [edu.degree, edu.fieldOfStudy].filter(Boolean).join(" · "),
+      date: formatDateRange(edu.startDate, edu.endDate),
+      description: edu.description,
+    });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,12 +56,27 @@ export default function Education() {
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
-        {records.map((edu) => (
-          <motion.div
-            key={`${edu.institution}-${edu.startDate ?? "entry"}`}
-            className="border-t border-border pt-5"
-            variants={fadeInUp}
-          >
+        {records.map((edu) => {
+          const clickable = !!edu.imageUrl;
+          return (
+            <motion.div
+              key={`${edu.institution}-${edu.startDate ?? "entry"}`}
+              onClick={clickable ? () => openLightbox(edu) : undefined}
+              onKeyDown={clickable ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(edu); } } : undefined}
+              tabIndex={clickable ? 0 : undefined}
+              role={clickable ? "button" : undefined}
+              className={`border-t border-border pt-5${clickable ? " cursor-pointer transition-colors hover:bg-foreground/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm" : ""}`}
+              variants={fadeInUp}
+            >
+              {edu.imageUrl && (
+                <img
+                  src={edu.imageUrl}
+                  alt={`${edu.institution} logo`}
+                  loading="lazy"
+                  decoding="async"
+                  className="mb-3 h-14 w-14 object-contain sm:h-16 sm:w-16"
+                />
+              )}
             <h3 className="text-base font-medium text-foreground">
               {edu.institution}
             </h3>
@@ -64,13 +91,19 @@ export default function Education() {
               </p>
             )}
             {edu.description && (
-              <p className="mt-3 text-sm leading-relaxed text-foreground/70">
+              <p className="mt-3 text-base leading-relaxed text-foreground/70">
                 {edu.description}
               </p>
             )}
           </motion.div>
-        ))}
+          );
+        })}
       </motion.div>
+      <ImageLightbox
+        open={!!lightbox}
+        onClose={() => setLightbox(null)}
+        {...lightbox}
+      />
     </Section>
   );
 }

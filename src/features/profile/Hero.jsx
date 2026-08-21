@@ -6,8 +6,8 @@ import { fadeIn, fadeInUp, staggerContainer } from "../../lib/motion";
 import ProfilePortrait from "./ProfilePortrait";
 
 const FALLBACK_PROFILE = {
-  name: "Developer",
-  headline: "Full-Stack Development",
+  name: "Muhammad Naufal Razani",
+  headline: "Frontend Developer",
   bio: "Building thoughtful software with modern technologies.",
   location: null,
   profileImageUrl: null,
@@ -18,13 +18,15 @@ export default function Hero() {
 
   if (loading) return <HeroSkeleton />;
 
-  const { name, headline, bio, profileImageUrl } =
-    profile ?? FALLBACK_PROFILE;
+  const { name, headline, profileImageUrl } = profile ?? FALLBACK_PROFILE;
 
   const portraitAlt = name ? `${name}` : "Portrait";
 
   return (
-    <section className="min-h-[calc(100dvh-3.5rem)] lg:min-h-dvh" aria-label="Introduction">
+    <section
+      className="min-h-[calc(100dvh-3.5rem)] lg:min-h-dvh"
+      aria-label="Introduction"
+    >
       <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col px-6 pt-20 pb-12 lg:min-h-dvh lg:px-10 lg:pt-0">
         <div className="flex flex-1 flex-col gap-10 lg:flex-row lg:items-end lg:gap-8 xl:gap-14">
           <div className="flex flex-1 flex-col justify-end pt-12 pb-8 lg:pt-0 lg:pb-16">
@@ -46,15 +48,6 @@ export default function Hero() {
                   className="mt-4 text-base font-medium text-primary sm:text-lg"
                 >
                   {headline}
-                </motion.p>
-              )}
-
-              {bio && (
-                <motion.p
-                  variants={fadeIn}
-                  className="mt-5 max-w-md text-sm leading-relaxed text-muted lg:text-base"
-                >
-                  {bio}
                 </motion.p>
               )}
             </motion.div>
@@ -98,7 +91,11 @@ export default function Hero() {
             className="w-full shrink-0 self-end lg:w-64 xl:w-72"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{
+              duration: 0.7,
+              delay: 0.25,
+              ease: [0.25, 0.1, 0.25, 1],
+            }}
           >
             <ProfilePortrait src={profileImageUrl} alt={portraitAlt} />
           </motion.div>

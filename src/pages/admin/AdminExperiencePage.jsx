@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../../features/admin/auth/useAuth";
 import { handleAuthError } from "../../features/admin/auth/auth.utils";
-import { formatDateRange } from "../../utils/date";
+import { formatDateRange, normalizeDate, validateDateRange } from "../../utils/date";
 import {
   getExperiences,
   createExperience,
@@ -29,8 +29,8 @@ function toFormValue(exp) {
     organization: exp.organization ?? "",
     location: exp.location ?? "",
     description: exp.description ?? "",
-    startDate: exp.startDate ?? "",
-    endDate: exp.endDate ?? "",
+    startDate: normalizeDate(exp.startDate),
+    endDate: normalizeDate(exp.endDate),
     ongoing: exp.endDate == null,
     sortOrder: exp.sortOrder ?? 0,
   };
@@ -81,6 +81,8 @@ export default function AdminExperiencePage() {
 
   const [deletingId, setDeletingId] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const imageRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -137,6 +139,14 @@ export default function AdminExperiencePage() {
       if (!payload.startDate) {
         setAddErrors({ startDate: "Start date is required." });
         return;
+      }
+
+      if (!addForm.ongoing) {
+        const dateError = validateDateRange(payload.startDate, payload.endDate);
+        if (dateError) {
+          setAddErrors({ endDate: dateError });
+          return;
+        }
       }
 
       setIsAddSaving(true);
@@ -207,10 +217,23 @@ export default function AdminExperiencePage() {
         return;
       }
 
+      if (!editForm.ongoing) {
+        const dateError = validateDateRange(payload.startDate, payload.endDate);
+        if (dateError) {
+          setEditErrors({ endDate: dateError });
+          return;
+        }
+      }
+
       setIsEditSaving(true);
       try {
         const updated = await updateExperience(editingId, payload, { token });
         setExperiences((prev) => prev.map((e) => (e.id === editingId ? updated : e)));
+
+        if (imageRef.current?.hasPending()) {
+          await imageRef.current.commit();
+        }
+
         setEditingId(null);
         setSuccess("Experience updated successfully.");
       } catch (err) {
@@ -287,7 +310,7 @@ export default function AdminExperiencePage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="mb-2 text-xs font-semibold tracking-widest uppercase text-muted">
             Experience
@@ -382,6 +405,7 @@ export default function AdminExperiencePage() {
                         disabled={isEditSaving}
                       />
                       <ImageUploadField
+                        ref={imageRef}
                         label="Image"
                         currentImageUrl={exp.imageUrl}
                         onUpload={(formData) => handleImageUpload(exp.id, formData)}
@@ -573,7 +597,7 @@ function ExperienceFormFields({ form, onChange, errors, disabled }) {
           <p className="mt-1 text-xs text-error">{errors.description}</p>
         )}
       </div>
-      <div className="mb-4 grid grid-cols-2 gap-4">
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label
             htmlFor="exp-start"

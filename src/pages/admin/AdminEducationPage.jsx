@@ -1,13 +1,16 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../../features/admin/auth/useAuth";
 import { handleAuthError } from "../../features/admin/auth/auth.utils";
-import { formatDateRange } from "../../utils/date";
+import { formatDateRange, normalizeDate, validateDateRange } from "../../utils/date";
 import {
   getEducation,
   createEducation,
   updateEducation,
   deleteEducation,
+  uploadEducationImage,
+  deleteEducationImage,
 } from "../../services/api/education.api";
+import ImageUploadField from "../../components/admin/ImageUploadField";
 
 const EMPTY_FORM = {
   institution: "",
@@ -26,8 +29,8 @@ function toFormValue(edu) {
     degree: edu.degree ?? "",
     fieldOfStudy: edu.fieldOfStudy ?? "",
     description: edu.description ?? "",
-    startDate: edu.startDate ?? "",
-    endDate: edu.endDate ?? "",
+    startDate: normalizeDate(edu.startDate),
+    endDate: normalizeDate(edu.endDate),
     ongoing: edu.endDate == null && edu.startDate != null,
     sortOrder: edu.sortOrder ?? 0,
   };
@@ -79,6 +82,8 @@ export default function AdminEducationPage() {
   const [deletingId, setDeletingId] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const imageRef = useRef(null);
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -126,6 +131,14 @@ export default function AdminEducationPage() {
       if (!payload.institution) {
         setAddErrors({ institution: "Institution is required." });
         return;
+      }
+
+      if (!addForm.ongoing) {
+        const dateError = validateDateRange(payload.startDate, payload.endDate);
+        if (dateError) {
+          setAddErrors({ endDate: dateError });
+          return;
+        }
       }
 
       setIsAddSaving(true);
@@ -188,10 +201,23 @@ export default function AdminEducationPage() {
         return;
       }
 
+      if (!editForm.ongoing) {
+        const dateError = validateDateRange(payload.startDate, payload.endDate);
+        if (dateError) {
+          setEditErrors({ endDate: dateError });
+          return;
+        }
+      }
+
       setIsEditSaving(true);
       try {
         const updated = await updateEducation(editingId, payload, { token });
         setEducations((prev) => prev.map((e) => (e.id === editingId ? updated : e)));
+
+        if (imageRef.current?.hasPending()) {
+          await imageRef.current.commit();
+        }
+
         setEditingId(null);
         setSuccess("Education updated successfully.");
       } catch (err) {
@@ -239,6 +265,22 @@ export default function AdminEducationPage() {
     setDeletingId(null);
   }, []);
 
+  const handleImageUpload = useCallback(
+    async (id, formData) => {
+      const updated = await uploadEducationImage(id, formData, { token });
+      setEducations((prev) => prev.map((e) => (e.id === id ? updated : e)));
+    },
+    [token],
+  );
+
+  const handleImageRemove = useCallback(
+    async (id) => {
+      const updated = await deleteEducationImage(id, { token });
+      setEducations((prev) => prev.map((e) => (e.id === id ? updated : e)));
+    },
+    [token],
+  );
+
   if (isLoading) {
     return (
       <div>
@@ -252,7 +294,7 @@ export default function AdminEducationPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="mb-2 text-xs font-semibold tracking-widest uppercase text-muted">
             Education
@@ -346,6 +388,13 @@ export default function AdminEducationPage() {
                         errors={editErrors}
                         disabled={isEditSaving}
                       />
+                      <ImageUploadField
+                        ref={imageRef}
+                        label="Image"
+                        currentImageUrl={edu.imageUrl}
+                        onUpload={(formData) => handleImageUpload(edu.id, formData)}
+                        onRemove={() => handleImageRemove(edu.id)}
+                      />
                     </div>
                     <div className="mt-4 flex gap-3">
                       <button
@@ -393,17 +442,26 @@ export default function AdminEducationPage() {
                 </div>
               ) : (
                 <div className="flex items-start justify-between py-5">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-0.5 text-sm font-medium text-foreground">
-                      {edu.institution}
-                    </div>
-                    {edu.degree && (
-                      <div className="mb-0.5 text-xs text-muted/70">
-                        {edu.degree}{edu.fieldOfStudy ? ` — ${edu.fieldOfStudy}` : ""}
-                      </div>
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    {edu.imageUrl && (
+                      <img
+                        src={edu.imageUrl}
+                        alt=""
+                        className="h-10 w-10 shrink-0 object-cover"
+                      />
                     )}
-                    <div className="text-xs text-muted">
-                      {formatDateRange(edu.startDate, edu.endDate)}
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-0.5 text-sm font-medium text-foreground">
+                        {edu.institution}
+                      </div>
+                      {edu.degree && (
+                        <div className="mb-0.5 text-xs text-muted/70">
+                          {edu.degree}{edu.fieldOfStudy ? ` — ${edu.fieldOfStudy}` : ""}
+                        </div>
+                      )}
+                      <div className="text-xs text-muted">
+                        {formatDateRange(edu.startDate, edu.endDate)}
+                      </div>
                     </div>
                   </div>
                   <div className="ml-4 flex shrink-0 gap-3">
@@ -462,7 +520,7 @@ function EducationFormFields({ form, onChange, errors, disabled }) {
           <p className="mt-1 text-xs text-error">{errors.institution}</p>
         )}
       </div>
-      <div className="mb-4 grid grid-cols-2 gap-4">
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label
             htmlFor="edu-degree"
@@ -526,7 +584,7 @@ function EducationFormFields({ form, onChange, errors, disabled }) {
           <p className="mt-1 text-xs text-error">{errors.description}</p>
         )}
       </div>
-      <div className="mb-4 grid grid-cols-2 gap-4">
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label
             htmlFor="edu-start"

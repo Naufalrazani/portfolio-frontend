@@ -241,7 +241,7 @@ export default function AdminSkillsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="mb-2 text-xs font-semibold tracking-widest uppercase text-muted">
             Skills

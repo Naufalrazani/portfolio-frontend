@@ -28,7 +28,11 @@ export default function SidebarNavigation() {
   function handleClick(e, id) {
     e.preventDefault();
     if (!id) {
-      navigate("/");
+      if (isHome) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        navigate("/");
+      }
       return;
     }
     if (isHome) {

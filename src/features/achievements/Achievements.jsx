@@ -1,14 +1,29 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { ArrowUpRight, Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import { getAchievements } from "../../services/api/achievements.api";
 import { staggerContainer, fadeInUp } from "../../lib/motion";
 import { formatDateRange } from "../../utils/date";
 import Section from "../../components/ui/Section";
+import ImageLightbox from "../../components/ui/ImageLightbox";
+import ShowMore from "../../components/ui/ShowMore";
 
 export default function Achievements() {
   const [achievements, setAchievements] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [lightbox, setLightbox] = useState(null);
+
+  const openLightbox = useCallback((ach) => {
+    setLightbox({
+      imageUrl: ach.imageUrl,
+      title: ach.title,
+      subtitle: ach.organization,
+      date: ach.date ? formatDateRange(null, ach.date) : null,
+      description: ach.description,
+      linkUrl: ach.url,
+      linkLabel: "View achievement",
+    });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,10 +58,17 @@ export default function Achievements() {
         whileInView="visible"
         viewport={{ once: true, margin: "-80px" }}
       >
-        {achievements.map((ach) => (
+        <ShowMore limit={4} label="achievements">
+          {achievements.map((ach) => (
           <motion.li
             key={ach.title}
-            className="border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0"
+            onClick={ach.imageUrl ? () => openLightbox(ach) : undefined}
+            onKeyDown={ach.imageUrl ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(ach); } } : undefined}
+            tabIndex={ach.imageUrl ? 0 : undefined}
+            role={ach.imageUrl ? "button" : undefined}
+            className={`border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0 ${
+              ach.imageUrl ? "cursor-pointer transition-colors hover:bg-foreground/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm" : ""
+            }`}
             variants={fadeInUp}
           >
             <div className="flex items-start justify-between gap-4">
@@ -64,7 +86,7 @@ export default function Achievements() {
                   )}
                 </p>
                 {ach.description && (
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/70">
+                  <p className="mt-2 max-w-2xl text-base leading-relaxed text-foreground/70">
                     {ach.description}
                   </p>
                 )}
@@ -76,7 +98,7 @@ export default function Achievements() {
                     alt=""
                     loading="lazy"
                     decoding="async"
-                    className="h-10 w-10 object-cover sm:h-12 sm:w-12"
+                    className="h-14 w-14 object-cover rounded-sm sm:h-16 sm:w-16"
                   />
                 )}
                 {ach.url && (
@@ -84,6 +106,7 @@ export default function Achievements() {
                     href={ach.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
                     className="group mt-0.5 shrink-0 text-muted transition-colors hover:text-primary"
                     aria-label={`View ${ach.title}`}
                   >
@@ -96,8 +119,14 @@ export default function Achievements() {
                 </div>
             </div>
           </motion.li>
-        ))}
+          ))}
+        </ShowMore>
       </motion.ul>
+      <ImageLightbox
+        open={!!lightbox}
+        onClose={() => setLightbox(null)}
+        {...lightbox}
+      />
     </Section>
   );
 }
@@ -109,7 +138,7 @@ function AchievementsSkeleton() {
       aria-busy="true"
       aria-label="Loading achievements"
     >
-      <div className="mb-6 h-3 w-22 rounded-sm bg-border animate-pulse" />
+      <div className="mb-6 h-3 w-24 rounded-sm bg-border animate-pulse" />
       <div className="space-y-6">
         {Array.from({ length: 2 }).map((_, i) => (
           <div

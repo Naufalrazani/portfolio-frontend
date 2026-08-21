@@ -21,11 +21,10 @@ export default function useActiveSection() {
     if (!observerRef.current) return;
 
     for (const id of SECTION_IDS) {
-      if (observedRef.current.has(id)) continue;
       const el = document.getElementById(id);
-      if (el) {
+      if (el && !observedRef.current.has(el)) {
         observerRef.current.observe(el);
-        observedRef.current.add(id);
+        observedRef.current.add(el);
       }
     }
   }, []);
@@ -64,6 +63,26 @@ export default function useActiveSection() {
       observed.clear();
       intersecting.clear();
     };
+  }, [observeSections]);
+
+  useEffect(() => {
+    function handleScroll() {
+      observeSections();
+
+      const scrollY = window.scrollY;
+      const atBottom =
+        window.innerHeight + scrollY >=
+        document.documentElement.scrollHeight - 80;
+
+      if (atBottom) {
+        setActiveId("contact");
+      } else if (scrollY < 100) {
+        setActiveId(null);
+      }
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [observeSections]);
 
   return activeId;

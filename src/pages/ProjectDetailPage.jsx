@@ -9,10 +9,19 @@ import TechMarks from "../components/ui/TechMarks";
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
+
+  return <ProjectDetailContent key={slug} slug={slug} />;
+}
+
+function ProjectDetailContent({ slug }) {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,7 +57,7 @@ export default function ProjectDetailPage() {
             size={14}
             className="transition-transform group-hover:-translate-x-0.5"
           />
-          Back to work
+          Back to Projects
         </Link>
         <h1 className="text-4xl font-bold tracking-tight text-foreground">
           Project not found
@@ -72,7 +81,7 @@ export default function ProjectDetailPage() {
             size={14}
             className="transition-transform group-hover:-translate-x-0.5"
           />
-          Back to work
+          Back to Projects
         </Link>
         <h1 className="text-4xl font-bold tracking-tight text-foreground">
           Something went wrong
@@ -116,12 +125,15 @@ export default function ProjectDetailPage() {
               size={14}
               className="transition-transform group-hover:-translate-x-0.5"
             />
-            Back to work
+            Back to Projects
           </Link>
         </motion.div>
 
         {heroImage && (
-          <motion.div variants={fadeIn} className="mb-10 max-w-3xl overflow-hidden">
+          <motion.div
+            variants={fadeIn}
+            className="mb-10 max-w-3xl overflow-hidden"
+          >
             <img
               src={heroImage.url}
               alt={heroImage.altText || title}
@@ -147,22 +159,36 @@ export default function ProjectDetailPage() {
             {category && <span>{category}</span>}
             {technologies?.length > 0 && (
               <>
-                {category && <span aria-hidden="true" className="text-border">·</span>}
+                {category && (
+                  <span aria-hidden="true" className="text-border">
+                    ·
+                  </span>
+                )}
                 <TechMarks items={technologies} max={6} />
               </>
             )}
             {status && status !== "COMPLETED" && (
               <>
                 {(category || technologies?.length > 0) && (
-                  <span aria-hidden="true" className="text-border">·</span>
+                  <span aria-hidden="true" className="text-border">
+                    ·
+                  </span>
                 )}
-                <span className="text-primary/70">{status === "IN_PROGRESS" ? "In progress" : status.toLowerCase()}</span>
+                <span className="text-primary/70">
+                  {status === "IN_PROGRESS"
+                    ? "In progress"
+                    : status.toLowerCase()}
+                </span>
               </>
             )}
             {startDate && (
               <>
-                {(category || technologies?.length > 0 || (status && status !== "COMPLETED")) && (
-                  <span aria-hidden="true" className="text-border">·</span>
+                {(category ||
+                  technologies?.length > 0 ||
+                  (status && status !== "COMPLETED")) && (
+                  <span aria-hidden="true" className="text-border">
+                    ·
+                  </span>
                 )}
                 <time>{formatDateRange(startDate, endDate)}</time>
               </>
@@ -232,7 +258,11 @@ export default function ProjectDetailPage() {
 
 function ProjectDetailSkeleton() {
   return (
-    <div className="px-6 py-12 lg:px-10 lg:py-16" aria-busy="true" aria-label="Loading project">
+    <div
+      className="px-6 py-12 lg:px-10 lg:py-16"
+      aria-busy="true"
+      aria-label="Loading project"
+    >
       <div className="mb-10 h-3 w-28 rounded-sm bg-border animate-pulse" />
 
       <div className="aspect-[16/9] w-full rounded-sm bg-border animate-pulse" />

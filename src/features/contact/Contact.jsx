@@ -119,6 +119,20 @@ export default function Contact() {
 
   return (
     <Section id="contact" padding="default">
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-80px" }}
+      >
+        <motion.p
+          variants={fadeIn}
+          className="mb-8 max-w-lg text-base leading-relaxed text-foreground/70"
+        >
+          Have a project in mind, a collaboration idea, or just want to say hello? Feel free to reach out.
+        </motion.p>
+      </motion.div>
+
       <SocialLinks />
 
       <motion.form

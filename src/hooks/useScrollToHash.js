@@ -27,15 +27,22 @@ export default function useScrollToHash() {
     const id = hash.slice(1);
 
     let attempts = 0;
+    let timerId;
     function tryScroll() {
       if (scrollToElement(id)) return;
       if (attempts < 10) {
         attempts++;
         requestAnimationFrame(tryScroll);
+      } else if (attempts < 20) {
+        attempts++;
+        timerId = setTimeout(tryScroll, 100);
       }
     }
 
     const raf = requestAnimationFrame(tryScroll);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timerId);
+    };
   }, [pathname, hash]);
 }

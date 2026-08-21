@@ -213,7 +213,7 @@ export default function AdminMessagesPage() {
       {selectedMessage && (
         <div className="w-full lg:w-96 lg:shrink-0">
           <div className="sticky top-6 border-t border-border pt-6 lg:border-t-0 lg:pt-0">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h2 className="text-xs font-semibold tracking-widest uppercase text-muted">
                 Message
               </h2>
@@ -245,7 +245,7 @@ export default function AdminMessagesPage() {
                 </div>
 
                 <div className="mb-4 border-t border-border pt-4">
-                  <p className="whitespace-pre-wrap text-sm text-foreground/80">
+                   <p className="whitespace-pre-wrap break-words text-sm text-foreground/80">
                     {selectedMessage.message}
                   </p>
                 </div>

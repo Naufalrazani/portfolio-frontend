@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "../../features/admin/auth/useAuth";
 import { handleAuthError } from "../../features/admin/auth/auth.utils";
-import { formatDateRange } from "../../utils/date";
+import { formatDateRange, normalizeDate } from "../../utils/date";
 import {
   getAchievements,
   createAchievement,
@@ -26,7 +26,7 @@ function toFormValue(ach) {
     title: ach.title ?? "",
     description: ach.description ?? "",
     organization: ach.organization ?? "",
-    date: ach.date ?? "",
+    date: normalizeDate(ach.date),
     url: ach.url ?? "",
     sortOrder: ach.sortOrder ?? 0,
   };
@@ -75,6 +75,8 @@ export default function AdminAchievementsPage() {
 
   const [deletingId, setDeletingId] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const imageRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -183,6 +185,11 @@ export default function AdminAchievementsPage() {
         setAchievements((prev) =>
           prev.map((a) => (a.id === editingId ? updated : a)),
         );
+
+        if (imageRef.current?.hasPending()) {
+          await imageRef.current.commit();
+        }
+
         setEditingId(null);
         setSuccess("Achievement updated successfully.");
       } catch (err) {
@@ -259,7 +266,7 @@ export default function AdminAchievementsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="mb-2 text-xs font-semibold tracking-widest uppercase text-muted">
             Achievements
@@ -354,6 +361,7 @@ export default function AdminAchievementsPage() {
                         disabled={isEditSaving}
                       />
                       <ImageUploadField
+                        ref={imageRef}
                         label="Image"
                         currentImageUrl={ach.imageUrl}
                         onUpload={(formData) => handleImageUpload(ach.id, formData)}
