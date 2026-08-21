@@ -179,7 +179,9 @@ const ImageUploadField = forwardRef(function ImageUploadField(
             </div>
           ) : pendingRemoval ? (
             <>
-              <p className="text-xs text-muted/60">Image will be removed when saved.</p>
+              <p className="text-xs text-muted/60">
+                Image will be removed when saved.
+              </p>
               <div className="mt-2 flex gap-3">
                 <button
                   type="button"
@@ -207,9 +209,7 @@ const ImageUploadField = forwardRef(function ImageUploadField(
         </div>
       </div>
 
-      {error && (
-        <p className="mt-1 text-xs text-error">{error}</p>
-      )}
+      {error && <p className="mt-1 text-xs text-error">{error}</p>}
     </div>
   );
 });

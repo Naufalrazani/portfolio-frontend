@@ -1,11 +1,18 @@
 import { getTechIcon } from "../../lib/icons";
 
-export default function TechMarks({ items, max = 4, showIcons = true, className = "" }) {
+export default function TechMarks({
+  items,
+  max = 10,
+  showIcons = true,
+  className = "",
+}) {
   if (!items?.length) return null;
   const shown = items.slice(0, max);
   const overflow = items.length > max;
   return (
-    <span className={`inline-flex flex-wrap gap-x-1.5 gap-y-1 text-xs text-muted ${className}`}>
+    <span
+      className={`inline-flex flex-wrap gap-x-1.5 gap-y-1 text-xs text-muted ${className}`}
+    >
       {shown.map((t) => {
         const icon = showIcons ? getTechIcon(t) : null;
         return (

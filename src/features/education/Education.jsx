@@ -46,11 +46,15 @@ export default function Education() {
   return (
     <Section id="education" padding="compact">
       <h2 className="mb-8 flex items-center gap-2 text-xs text-muted">
-        <GraduationCap size={14} className="shrink-0 text-muted/50" aria-hidden="true" />
+        <GraduationCap
+          size={14}
+          className="shrink-0 text-muted/50"
+          aria-hidden="true"
+        />
         Education
       </h2>
       <motion.div
-        className="grid gap-6 sm:grid-cols-2"
+        className="p-5"
         variants={staggerContainer}
         initial="hidden"
         whileInView="visible"
@@ -62,10 +66,19 @@ export default function Education() {
             <motion.div
               key={`${edu.institution}-${edu.startDate ?? "entry"}`}
               onClick={clickable ? () => openLightbox(edu) : undefined}
-              onKeyDown={clickable ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(edu); } } : undefined}
+              onKeyDown={
+                clickable
+                  ? (e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openLightbox(edu);
+                      }
+                    }
+                  : undefined
+              }
               tabIndex={clickable ? 0 : undefined}
               role={clickable ? "button" : undefined}
-              className={`border-t border-border pt-5${clickable ? " cursor-pointer transition-colors hover:bg-foreground/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm" : ""}`}
+              className={`pt-5${clickable ? "cursor-pointer transition-colors p-5 hover:bg-foreground/2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm" : ""}`}
               variants={fadeInUp}
             >
               {edu.imageUrl && (
@@ -77,25 +90,25 @@ export default function Education() {
                   className="mb-3 h-14 w-14 object-contain sm:h-16 sm:w-16"
                 />
               )}
-            <h3 className="text-base font-medium text-foreground">
-              {edu.institution}
-            </h3>
-            {(edu.degree || edu.fieldOfStudy) && (
-              <p className="mt-1 text-sm text-muted">
-                {[edu.degree, edu.fieldOfStudy].filter(Boolean).join(" · ")}
-              </p>
-            )}
-            {(edu.startDate || edu.endDate) && (
-              <p className="mt-1 text-xs text-muted/70">
-                <time>{formatDateRange(edu.startDate, edu.endDate)}</time>
-              </p>
-            )}
-            {edu.description && (
-              <p className="mt-3 text-base leading-relaxed text-foreground/70">
-                {edu.description}
-              </p>
-            )}
-          </motion.div>
+              <h3 className="text-base font-medium text-foreground">
+                {edu.institution}
+              </h3>
+              {(edu.degree || edu.fieldOfStudy) && (
+                <p className="mt-1 text-sm text-muted">
+                  {[edu.degree, edu.fieldOfStudy].filter(Boolean).join(" · ")}
+                </p>
+              )}
+              {(edu.startDate || edu.endDate) && (
+                <p className="mt-1 text-xs text-muted/70">
+                  <time>{formatDateRange(edu.startDate, edu.endDate)}</time>
+                </p>
+              )}
+              {edu.description && (
+                <p className="mt-3 text-base leading-relaxed text-foreground/70">
+                  {edu.description}
+                </p>
+              )}
+            </motion.div>
           );
         })}
       </motion.div>

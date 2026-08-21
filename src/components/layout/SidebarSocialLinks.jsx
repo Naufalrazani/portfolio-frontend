@@ -51,7 +51,7 @@ export default function SidebarSocialLinks() {
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center text-muted/50 transition-all hover:-translate-y-0.5 hover:text-foreground"
+              className="flex items-center text-muted/80 transition-all hover:-translate-y-0.5 hover:text-primary"
               aria-label={label}
               title={label}
             >

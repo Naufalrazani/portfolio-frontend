@@ -103,7 +103,9 @@ export default function SidebarNavigation() {
 
         <div className="mt-auto space-y-4">
           <SidebarSocialLinks />
-          <span className="block text-xs text-muted/40">&copy; {new Date().getFullYear()}</span>
+          <span className="block text-xs text-muted/80">
+            &copy; {new Date().getFullYear()}
+          </span>
         </div>
       </div>
     </aside>

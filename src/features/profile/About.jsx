@@ -17,7 +17,7 @@ export default function About() {
   return (
     <section
       id="about"
-      className="scroll-mt-14 border-t border-border px-6 py-32 lg:scroll-mt-0 lg:px-10 lg:py-48"
+      className="scroll-mt-14 border-t border-border px-6 py-16 lg:scroll-mt-0 lg:px-10 lg:py-32"
       aria-labelledby="about-heading"
     >
       <h2 id="about-heading" className="sr-only">
@@ -27,9 +27,7 @@ export default function About() {
       <div className="mx-auto max-w-2xl">
         <ScrollRevealText words={words} />
 
-        {location && (
-          <LocationReveal location={location} />
-        )}
+        {location && <LocationReveal location={location} />}
       </div>
     </section>
   );
@@ -46,7 +44,7 @@ function ScrollRevealText({ words }) {
   return (
     <p
       ref={sectionRef}
-      className="text-xl leading-[1.85] tracking-wide text-foreground/80 lg:text-2xl"
+      className="text-lg leading-[1.85] tracking-wide text-foreground/80 lg:text-xl text-center"
       aria-label={words.join(" ")}
     >
       {words.map((word, i) => (
@@ -70,10 +68,7 @@ function Word({ word, index, total, scrollProgress }) {
   const y = useTransform(scrollProgress, [start, end], [6, 0]);
 
   return (
-    <motion.span
-      className="inline-block"
-      style={{ opacity, y }}
-    >
+    <motion.span className="inline-block" style={{ opacity, y }}>
       {word}
       {index < total - 1 && "\u00A0"}
     </motion.span>
@@ -106,7 +101,7 @@ function LocationReveal({ location }) {
 function AboutSkeleton() {
   return (
     <section
-      className="border-t border-border px-6 py-32 lg:px-10 lg:py-48"
+      className="border-t border-border px-6 py-16 lg:px-10 lg:py-32"
       aria-busy="true"
       aria-label="Loading about"
     >

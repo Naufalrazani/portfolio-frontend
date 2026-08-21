@@ -45,7 +45,7 @@ export default function ImageLightbox({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 text-justify"
       role="dialog"
       aria-modal="true"
       aria-label={title || "Image preview"}
@@ -65,7 +65,9 @@ export default function ImageLightbox({
               </h3>
             )}
             {subtitle && (
-              <p className="mt-0.5 truncate text-xs text-muted">{subtitle}</p>
+              <p className="mt-0.5 truncate text-xs text-muted white">
+                {subtitle}
+              </p>
             )}
           </div>
           <button
@@ -86,11 +88,9 @@ export default function ImageLightbox({
           />
           {(date || description || linkUrl) && (
             <div className="mt-4 space-y-2 border-t border-border pt-4">
-              {date && (
-                <p className="text-xs text-muted">{date}</p>
-              )}
+              {date && <p className="text-xs text-muted">{date}</p>}
               {description && (
-                <p className="text-sm leading-relaxed text-foreground/80">
+                <p className="text-sm leading-relaxed text-foreground/80 whitespace-pre-line">
                   {description}
                 </p>
               )}

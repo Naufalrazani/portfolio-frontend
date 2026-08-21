@@ -10,7 +10,7 @@ export default function Section({ id, label, padding = "default", children }) {
   return (
     <section
       id={id}
-      className={`scroll-mt-14 lg:scroll-mt-0 border-t border-border ${paddingClass}`}
+      className={`scroll-mt-14 lg:scroll-mt-0 border-t border-border whitespace-pre-line ${paddingClass}`}
       aria-labelledby={label ? `${id}-heading` : undefined}
     >
       {children}

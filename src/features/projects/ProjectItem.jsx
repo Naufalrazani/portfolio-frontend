@@ -66,7 +66,7 @@ export default function ProjectItem({
             </div>
 
             {shortDescription && (
-              <p className="mt-2 max-w-lg text-base leading-relaxed text-muted">
+              <p className="mt-2 max-w-lg text-base leading-relaxed text-muted text-justify">
                 {shortDescription}
               </p>
             )}
@@ -80,7 +80,7 @@ export default function ProjectItem({
                       ·
                     </span>
                   )}
-                  <TechMarks items={technologies} max={4} />
+                  <TechMarks items={technologies} max={10} />
                 </>
               )}
               {status && status !== "COMPLETED" && (
@@ -144,7 +144,7 @@ export default function ProjectItem({
 
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             {technologies?.length > 0 && (
-              <TechMarks items={technologies} max={3} />
+              <TechMarks items={technologies} max={10} />
             )}
             {startDate && (
               <>
